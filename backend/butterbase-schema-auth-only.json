@@ -1,0 +1,42 @@
+{
+  "schema": {
+    "tables": {
+      "workers": {
+        "columns": {
+          "id": { "type": "uuid", "primary": true, "default": "gen_random_uuid()" },
+          "external_worker_id": { "type": "text", "nullable": false, "unique": true },
+          "name": { "type": "text", "nullable": false },
+          "role": { "type": "text" },
+          "zone": { "type": "text" },
+          "phone": { "type": "text" },
+          "imessage_contact": { "type": "text" },
+          "created_at": { "type": "timestamptz", "default": "now()" },
+          "updated_at": { "type": "timestamptz", "default": "now()" }
+        }
+      },
+      "user_profiles": {
+        "columns": {
+          "id": { "type": "uuid", "primary": true, "default": "gen_random_uuid()" },
+          "auth_user_id": { "type": "uuid", "nullable": false, "unique": true },
+          "email": { "type": "text", "nullable": false },
+          "display_name": { "type": "text" },
+          "role": { "type": "text", "nullable": false },
+          "manager_profile_id": {
+            "type": "uuid",
+            "references": { "table": "user_profiles", "column": "id" }
+          },
+          "worker_id": { "type": "uuid", "references": { "table": "workers", "column": "id" } },
+          "approval_status": { "type": "text", "nullable": false },
+          "created_at": { "type": "timestamptz", "default": "now()" },
+          "updated_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_user_profiles_email": { "columns": ["email"] },
+          "idx_user_profiles_manager": { "columns": ["manager_profile_id"] }
+        }
+      }
+    }
+  },
+  "dry_run": true,
+  "name": "clipguard_auth_workers_and_user_profiles"
+}

@@ -1,0 +1,26 @@
+{
+  "schema": {
+    "tables": {
+      "user_profiles": {
+        "columns": {
+          "id": { "type": "uuid", "primaryKey": true, "default": "gen_random_uuid()" },
+          "auth_user_id": { "type": "uuid", "nullable": false, "unique": true },
+          "email": { "type": "text", "nullable": false },
+          "display_name": { "type": "text" },
+          "role": { "type": "text", "nullable": false },
+          "manager_profile_id": { "type": "uuid", "references": "user_profiles.id" },
+          "worker_id": { "type": "uuid", "references": "workers.id" },
+          "approval_status": { "type": "text", "nullable": false },
+          "created_at": { "type": "timestamptz", "default": "now()" },
+          "updated_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_user_profiles_email": { "columns": ["email"] },
+          "idx_user_profiles_manager": { "columns": ["manager_profile_id"] }
+        }
+      }
+    }
+  },
+  "dry_run": true,
+  "name": "clipguard_add_user_profiles"
+}

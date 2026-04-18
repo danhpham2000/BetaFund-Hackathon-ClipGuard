@@ -1,0 +1,204 @@
+{
+  "schema": {
+    "tables": {
+      "workers": {
+        "columns": {
+          "id": { "type": "uuid", "primary": true, "default": "gen_random_uuid()" },
+          "external_worker_id": { "type": "text", "nullable": false, "unique": true },
+          "name": { "type": "text", "nullable": false },
+          "role": { "type": "text" },
+          "zone": { "type": "text" },
+          "phone": { "type": "text" },
+          "imessage_contact": { "type": "text" },
+          "created_at": { "type": "timestamptz", "default": "now()" },
+          "updated_at": { "type": "timestamptz", "default": "now()" }
+        }
+      },
+      "user_profiles": {
+        "columns": {
+          "id": { "type": "uuid", "primary": true, "default": "gen_random_uuid()" },
+          "auth_user_id": { "type": "uuid", "nullable": false, "unique": true },
+          "email": { "type": "text", "nullable": false },
+          "display_name": { "type": "text" },
+          "role": { "type": "text", "nullable": false },
+          "manager_profile_id": {
+            "type": "uuid",
+            "references": { "table": "user_profiles", "column": "id" }
+          },
+          "worker_id": { "type": "uuid", "references": { "table": "workers", "column": "id" } },
+          "approval_status": { "type": "text", "nullable": false },
+          "created_at": { "type": "timestamptz", "default": "now()" },
+          "updated_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_user_profiles_email": { "columns": ["email"] },
+          "idx_user_profiles_manager": { "columns": ["manager_profile_id"] }
+        }
+      },
+      "procedures": {
+        "columns": {
+          "id": { "type": "uuid", "primary": true, "default": "gen_random_uuid()" },
+          "procedure_code": { "type": "text", "nullable": false },
+          "title": { "type": "text", "nullable": false },
+          "role": { "type": "text" },
+          "source_type": { "type": "text", "nullable": false },
+          "source_status": { "type": "text", "nullable": false },
+          "sop_object_id": { "type": "text" },
+          "sop_text": { "type": "text" },
+          "parsing_status": { "type": "text", "nullable": false },
+          "parsing_notes": { "type": "text" },
+          "severity_summary": { "type": "jsonb", "nullable": false, "default": "'[]'::jsonb" },
+          "analysis_hints": { "type": "jsonb", "nullable": false, "default": "'{}'::jsonb" },
+          "created_at": { "type": "timestamptz", "default": "now()" },
+          "updated_at": { "type": "timestamptz", "default": "now()" }
+        }
+      },
+      "procedure_steps": {
+        "columns": {
+          "id": { "type": "uuid", "primary": true, "default": "gen_random_uuid()" },
+          "procedure_id": {
+            "type": "uuid",
+            "nullable": false,
+            "references": { "table": "procedures", "column": "id" }
+          },
+          "step_code": { "type": "text", "nullable": false },
+          "step_order": { "type": "integer", "nullable": false },
+          "label": { "type": "text", "nullable": false },
+          "required": { "type": "boolean", "nullable": false, "default": "true" },
+          "evidence_type": { "type": "text", "nullable": false },
+          "severity_if_missing": { "type": "text", "nullable": false },
+          "created_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_procedure_steps_procedure": { "columns": ["procedure_id"] }
+        }
+      },
+      "submissions": {
+        "columns": {
+          "id": { "type": "uuid", "primary": true, "default": "gen_random_uuid()" },
+          "submission_code": { "type": "text", "nullable": false },
+          "worker_id": {
+            "type": "uuid",
+            "nullable": false,
+            "references": { "table": "workers", "column": "id" }
+          },
+          "procedure_id": {
+            "type": "uuid",
+            "nullable": false,
+            "references": { "table": "procedures", "column": "id" }
+          },
+          "video_object_id": { "type": "text", "nullable": false },
+          "video_filename": { "type": "text" },
+          "video_duration_seconds": { "type": "integer" },
+          "source_type": { "type": "text", "nullable": false },
+          "ingestion_status": { "type": "text", "nullable": false },
+          "submitted_at": { "type": "timestamptz", "default": "now()" },
+          "analysis_started_at": { "type": "timestamptz" },
+          "analysis_completed_at": { "type": "timestamptz" },
+          "fallback_reason": { "type": "text" },
+          "observation_payload": { "type": "jsonb", "nullable": false, "default": "'{}'::jsonb" },
+          "error_payload": { "type": "jsonb", "nullable": false, "default": "'{}'::jsonb" },
+          "review_status": { "type": "text", "nullable": false, "default": "'pending'" },
+          "reviewed_by_profile_id": { "type": "uuid" },
+          "reviewed_at": { "type": "timestamptz" },
+          "review_notes": { "type": "text" },
+          "manager_action_required": { "type": "boolean", "nullable": false, "default": "false" },
+          "created_at": { "type": "timestamptz", "default": "now()" },
+          "updated_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_submissions_worker": { "columns": ["worker_id"] },
+          "idx_submissions_procedure": { "columns": ["procedure_id"] }
+        }
+      },
+      "reports": {
+        "columns": {
+          "id": { "type": "uuid", "primary": true, "default": "gen_random_uuid()" },
+          "report_code": { "type": "text", "nullable": false },
+          "submission_id": {
+            "type": "uuid",
+            "nullable": false,
+            "references": { "table": "submissions", "column": "id" }
+          },
+          "overall_score": { "type": "integer", "nullable": false },
+          "risk_level": { "type": "text", "nullable": false },
+          "summary": { "type": "text", "nullable": false },
+          "step_results": { "type": "jsonb", "nullable": false },
+          "violation_list": { "type": "jsonb", "nullable": false },
+          "recommended_action": { "type": "text", "nullable": false },
+          "verification_status": { "type": "text", "nullable": false },
+          "evidence_manifest": { "type": "jsonb", "nullable": false },
+          "created_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_reports_submission": { "columns": ["submission_id"] }
+        }
+      },
+      "training_payloads": {
+        "columns": {
+          "id": { "type": "uuid", "primary": true, "default": "gen_random_uuid()" },
+          "training_code": { "type": "text", "nullable": false },
+          "report_id": {
+            "type": "uuid",
+            "nullable": false,
+            "references": { "table": "reports", "column": "id" }
+          },
+          "worker_id": {
+            "type": "uuid",
+            "nullable": false,
+            "references": { "table": "workers", "column": "id" }
+          },
+          "title": { "type": "text", "nullable": false },
+          "focus_areas": { "type": "text[]", "nullable": false, "default": "'{}'::text[]" },
+          "message": { "type": "text", "nullable": false },
+          "quiz": { "type": "jsonb", "nullable": false },
+          "delivery_status": { "type": "text", "nullable": false },
+          "delivery_channel": { "type": "text", "nullable": false },
+          "delivery_response": { "type": "jsonb", "nullable": false, "default": "'{}'::jsonb" },
+          "language": { "type": "text" },
+          "audio_object_id": { "type": "text" },
+          "audio_generation_status": { "type": "text" },
+          "created_at": { "type": "timestamptz", "default": "now()" },
+          "updated_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_training_report": { "columns": ["report_id"] },
+          "idx_training_worker": { "columns": ["worker_id"] }
+        }
+      },
+      "synthetic_scenarios": {
+        "columns": {
+          "id": { "type": "uuid", "primary": true, "default": "gen_random_uuid()" },
+          "scenario_code": { "type": "text", "nullable": false, "unique": true },
+          "title": { "type": "text", "nullable": false },
+          "description": { "type": "text", "nullable": false },
+          "risk_level": { "type": "text", "nullable": false },
+          "tags": { "type": "text[]", "nullable": false, "default": "'{}'::text[]" },
+          "prompt_seed": { "type": "text" },
+          "is_active": { "type": "boolean", "nullable": false, "default": "true" },
+          "video_url": { "type": "text" },
+          "video_generation_status": { "type": "text", "nullable": false },
+          "metadata": { "type": "jsonb", "nullable": false, "default": "'{}'::jsonb" },
+          "created_at": { "type": "timestamptz", "default": "now()" },
+          "video_generated_at": { "type": "timestamptz" }
+        }
+      },
+      "workflow_events": {
+        "columns": {
+          "id": { "type": "uuid", "primary": true, "default": "gen_random_uuid()" },
+          "entity_type": { "type": "text", "nullable": false },
+          "entity_id": { "type": "uuid", "nullable": false },
+          "stage": { "type": "text", "nullable": false },
+          "status": { "type": "text", "nullable": false },
+          "detail": { "type": "jsonb", "nullable": false, "default": "'{}'::jsonb" },
+          "created_at": { "type": "timestamptz", "default": "now()" }
+        },
+        "indexes": {
+          "idx_workflow_entity": { "columns": ["entity_type", "entity_id"] }
+        }
+      }
+    }
+  },
+  "dry_run": true,
+  "name": "clipguard_lite_core_tables"
+}
